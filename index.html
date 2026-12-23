@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+
+<html> <head> <title>User Profile Storage</title>
+
+<style> body { font-family: Arial; background: #fff0f5; text-align: center; margin: 0; } header { background: #a00050; color: white; padding: 20px; } .container { background: white; max-width: 450px; margin: 30px auto; padding: 25px; border-radius: 15px; box-shadow: 0 3px 12px #ccc; } input { width: 90%; padding: 12px; margin: 10px; border: 1px solid #ccc; border-radius: 5px; } button { background: #a00050; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; } .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; padding: 20px; } .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px #ccc; } .card img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; } .delete { background: red; } </style>
+
+</head>
+
+<body>
+
+<header> <h1>❤️ Perfect Match</h1> <p>User Registration Website</p> </header>
+
+<div class="container">
+
+<h2>Register New User</h2>
+
+<form id="userForm">
+
+<input type="text" id="name" placeholder="Enter User Name" required>
+
+<input type="file" id="photo" accept="image/*" required>
+
+<br><br>
+
+<button type="submit">Save Profile</button>
+
+</form>
+
+</div>
+
+<h2>Registered Users</h2>
+
+<input type="text" id="search" placeholder="Search User Name" oninput="displayUsers()">
+
+<div class="profiles" id="profileList"></div>
+
+<script> let users = JSON.parse(localStorage.getItem("users")) || []; document.getElementById("userForm").addEventListener("submit", function(e) { e.preventDefault(); let name = document.getElementById("name").value.trim(); let file = document.getElementById("photo").files[0]; if (!file || !file.type.startsWith("image/")) { alert("Please select a valid image."); return; } if (file.size > 1024 * 1024) { alert("Please select an image below 1 MB."); return; } let reader = new FileReader(); reader.onload = function() { let user = { id: Date.now(), name: name, photo: reader.result }; users.push(user); try { localStorage.setItem("users", JSON.stringify(users)); } catch(error) { users.pop(); alert("Storage is full. Try a smaller image."); return; } document.getElementById("userForm").reset(); displayUsers(); alert("User Saved Successfully!"); }; reader.readAsDataURL(file); }); function displayUsers() { let list = document.getElementById("profileList"); let search = document.getElementById("search") .value.toLowerCase(); list.innerHTML = ""; let filtered = users.filter(user => user.name.toLowerCase().includes(search) ); filtered.forEach(user => { let card = document.createElement("div"); card.className = "card"; let img = document.createElement("img"); img.src = user.photo; let heading = document.createElement("h3"); heading.textContent = user.name; let button = document.createElement("button"); button.className = "delete"; button.textContent = "Delete"; button.onclick = function() { if (!confirm("Delete this profile?")) return; users = users.filter(u => u.id !== user.id); localStorage.setItem("users", JSON.stringify(users)); displayUsers(); }; card.append(img, heading, button); list.appendChild(card); }); if (filtered.length === 0) { list.innerHTML = "<p>No users found.</p>"; } } displayUsers(); </script>
+
+</body> </html>
